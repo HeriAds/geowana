@@ -1,30 +1,38 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Caraulun WebGIS demo | Geowana</title>
-<meta name="description" content="Interactive WebGIS demo by Geowana: Caraulun river catchment, Timor-Leste, built with MapLibre from public data.">
+<meta name="description" content="Interactive WebGIS demo by Geowana: the Caraulun river project map, Timor-Leste, with 20 project layers built with MapLibre.">
 <link rel="canonical" href="https://heriads.github.io/geowana/webgis.html"><meta property="og:title" content="Caraulun WebGIS demo | Geowana"><meta property="og:image" content="https://heriads.github.io/geowana/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.png">
 <link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;font:15px/1.45 Inter,system-ui,sans-serif;color:#0e2430}
 #map{position:absolute;inset:0}
-.p{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border:1px solid #d6e3d4;border-radius:14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.3);width:min(280px,calc(100vw - 80px));overflow:hidden}
-.p header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-bottom:1px solid #e3ebe2}
-.p header img{height:22px}.p header b{font-size:14px}.p header span{margin-left:auto;transition:transform .2s}
-.p.c header span{transform:rotate(-90deg)}.p.c .b{display:none}
-.b{padding:8px 12px 12px}.b h4{margin:8px 0 6px;font-size:12px;color:#5b6f66;font-weight:600}
-label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
-label input{width:17px;height:17px;accent-color:#3f8a24}
-.sw{width:14px;height:14px;border-radius:3px;flex:none}
-.bm{display:flex;gap:6px}.bm button{flex:1;padding:8px;border:1px solid #d6e3d4;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer}
+.p{position:absolute;top:12px;left:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;pointer-events:none;width:min(300px,calc(100vw - 80px))}
+.p>div{pointer-events:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border:1px solid #d6e3d4;border-radius:14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.3);overflow:hidden;display:flex;flex-direction:column;max-height:100%}
+.p header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-bottom:1px solid #e3ebe2;flex:none}
+.p header img{height:22px}.p header b{font-size:14px}.p header small{color:#5b6f66;font-size:12px;font-weight:600}.p header span{margin-left:auto;transition:transform .2s}
+.p.c header span{transform:rotate(-90deg)}.p.c .b{display:none}.p.c header{border-bottom:0}
+.b{padding:8px 12px 12px;overflow:auto;min-height:0}.b h4{margin:10px 0 6px;font-size:12px;color:#5b6f66;font-weight:600;display:flex;align-items:center}
+.b h4 a{margin-left:auto;font-weight:500;color:#3f8a24;cursor:pointer;text-decoration:none}
+label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer;font-size:13.5px;line-height:1.3}
+label input{width:16px;height:16px;accent-color:#3f8a24;flex:none;margin:0}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;box-sizing:border-box;border:2px solid;box-shadow:0 0 0 1px rgba(0,0,0,.18)}
+.sw.pt{border-radius:50%}.sw.ln{height:4px;border:0;border-radius:2px;box-shadow:none}
+.bm{display:flex;gap:6px}.bm button{flex:1;padding:7px;border:1px solid #d6e3d4;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer}
 .bm button.on{background:#0e3b2c;color:#fff;border-color:#0e3b2c}
-.note{font-size:12px;color:#5b6f66;margin-top:8px}
-.maplibregl-popup-content{font:14px Inter,system-ui,sans-serif;border-radius:10px}
+.note{font-size:12px;color:#5b6f66;margin:10px 0 0}
+.maplibregl-popup{max-width:300px!important}
+.maplibregl-popup-content{font:13px Inter,system-ui,sans-serif;border-radius:10px;padding:10px 12px}
+.pt-t{font-weight:600;color:#0e3b2c;margin:0 14px 6px 0}
+table.pp{border-collapse:collapse;width:100%}table.pp th{text-align:left;color:#5b6f66;font-weight:500;padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}table.pp td{padding:2px 0;word-break:break-word}
+.hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;background:rgba(14,59,44,.88);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
 #ld{position:absolute;inset:0;display:grid;place-items:center;background:#f1f6ef;z-index:3;font-weight:600;color:#0e3b2c}
 </style></head><body>
 <div id="map"></div><div id="ld">Loading map data…</div>
-<div class="p" id="p"><header id="ph"><img src="img/logo-mark.png" alt=""><b>Caraulun WebGIS demo</b><span>▾</span></header>
+<div class="p" id="p"><div><header id="ph"><img src="img/logo-mark.png" alt=""><b>Caraulun WebGIS demo</b><small id="cnt"></small><span>▾</span></header>
 <div class="b"><h4>Basemap</h4><div class="bm"><button id="b-osm" class="on">Map</button><button id="b-img">Imagery</button></div>
-<h4>Layers</h4><div id="ly"></div><p class="note">Catchment, rivers, settlements and villages of the Caraulun river, Timor-Leste. Public data only. Built with MapLibre by Geowana.</p></div></div>
+<h4>Layers <a id="all">Hide all</a></h4><div id="ly"></div><p class="note">Caraulun river project, Timor-Leste: dam sites and catchments, survey areas, stations, canals, irrigation areas, villages and roads. Click a feature to see its attributes. Built with MapLibre by Geowana.</p></div></div></div>
+<div class="hint" id="hint">Click any feature to see its data</div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>{
 const embed=new URLSearchParams(location.search).has('embed');
@@ -32,32 +40,46 @@ const P=document.getElementById('p');document.getElementById('ph').onclick=()=>P
 if(embed&&innerWidth<700)P.classList.add('c');
 const map=new maplibregl.Map({container:'map',cooperativeGestures:embed,attributionControl:{compact:true},
  style:{version:8,sources:{
-  osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'},
-  img:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri'}},
+  osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>'},
+  img:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri'}},
   layers:[{id:'osm',type:'raster',source:'osm'},{id:'img',type:'raster',source:'img',layout:{visibility:'none'}}]},
  bounds:[[125.34,-9.27],[126.09,-8.70]],fitBoundsOptions:{padding:20}});
 map.addControl(new maplibregl.NavigationControl(),'top-right');map.addControl(new maplibregl.FullscreenControl(),'top-right');map.addControl(new maplibregl.ScaleControl(),'bottom-left');
 const setBm=k=>{map.setLayoutProperty('osm','visibility',k==='osm'?'visible':'none');map.setLayoutProperty('img','visibility',k==='img'?'visible':'none');
  document.getElementById('b-osm').classList.toggle('on',k==='osm');document.getElementById('b-img').classList.toggle('on',k==='img')};
 document.getElementById('b-osm').onclick=()=>setBm('osm');document.getElementById('b-img').onclick=()=>setBm('img');
+const C=(p,k,d)=>['coalesce',['get',k],d];
 map.on('load',async()=>{
- const d=await (await fetch('webgis/data.json')).json();
- const order=['L17','L5_0','L3','L4','L6'];const ly=document.getElementById('ly');const ids=[];
- d.layers.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
- for(const L of d.layers){
-  map.addSource(L.id,{type:'geojson',data:L.fc});const c=L.color,lid=[];
-  if(L.gtype===2){
-   if(L.id!=='L6'&&L.id!=='L17'){map.addLayer({id:L.id+'f',type:'fill',source:L.id,paint:{'fill-color':c,'fill-opacity':L.id==='L3'?.55:.4}});lid.push(L.id+'f')}
-   map.addLayer({id:L.id+'l',type:'line',source:L.id,paint:{'line-color':c,'line-width':L.id==='L6'?3:L.id==='L17'?1:.6,'line-dasharray':L.id==='L17'?[2,2]:[1,0]}});lid.push(L.id+'l');
-  }else{map.addLayer({id:L.id+'l',type:'line',source:L.id,paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],9,.6,14,2.4]}});lid.push(L.id+'l')}
-  ids.push(...lid);
-  const row=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
-  const sw=document.createElement('span');sw.className='sw';sw.style.background=c;const t=document.createElement('span');t.textContent=L.name;
-  row.append(cb,sw,t);ly.prepend(row);cb.onchange=()=>lid.forEach(x=>map.setLayoutProperty(x,'visibility',cb.checked?'visible':'none'));
+ const d=await (await fetch('webgis/data.json?v=2')).json();
+ const ly=document.getElementById('ly'),ids=[],names={},boxes=[];
+ // QGIS order: first layer is on top, so add from the bottom up
+ for(const L of d.layers.slice().reverse()){
+  map.addSource(L.id,{type:'geojson',data:L.fc});const lid=[];
+  if(L.gtype===0){
+   map.addLayer({id:L.id+'p',type:'circle',source:L.id,paint:{'circle-radius':['interpolate',['linear'],['zoom'],8,['max',2.5,['*',C(0,'_sz',5),.45]],13,C(0,'_sz',5),18,['*',C(0,'_sz',5),1.6]],
+    'circle-color':C(0,'_c',L.color),'circle-stroke-width':1.2,'circle-stroke-color':'#ffffff'}});lid.push(L.id+'p');
+  }else if(L.gtype===1){
+   map.addLayer({id:L.id+'l',type:'line',source:L.id,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':C(0,'_c',L.color),'line-width':L.id==='L4'?['interpolate',['linear'],['zoom'],9,.7,14,2.6]:C(0,'_w',2.6)}});lid.push(L.id+'l');
+  }else{
+   map.addLayer({id:L.id+'f',type:'fill',source:L.id,paint:{'fill-color':C(0,'_c',L.color)}});
+   map.addLayer({id:L.id+'o',type:'line',source:L.id,paint:{'line-color':C(0,'_sc',L.color),'line-width':C(0,'_sw',1.2)}});lid.push(L.id+'f',L.id+'o');
+  }
+  ids.push(...lid);lid.forEach(x=>names[x]=L.name);
+  const row=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.checked=L.on!==false;
+  const sw=document.createElement('span');sw.className='sw'+(L.gtype===0?' pt':L.gtype===1?' ln':'');
+  if(L.gtype===2){sw.style.background=L.sw.f;sw.style.borderColor=L.sw.s}else sw.style.background=L.sw.f;
+  const t=document.createElement('span');t.textContent=L.name;row.append(cb,sw,t);ly.prepend(row);
+  const vis=v=>lid.forEach(x=>map.setLayoutProperty(x,'visibility',v?'visible':'none'));cb.onchange=()=>vis(cb.checked);if(!cb.checked)vis(false);
+  boxes.push([cb,vis]);
  }
- map.on('click',e=>{const f=map.queryRenderedFeatures(e.point,{layers:ids}).find(f=>f.properties.n);if(!f)return;
-  const div=document.createElement('div');div.textContent=f.properties.n;new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(div).addTo(map)});
- map.on('mousemove',e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:ids}).some(f=>f.properties.n)?'pointer':''});
- document.getElementById('ld').remove();
+ document.getElementById('cnt').textContent=d.layers.length+' layers';
+ const all=document.getElementById('all');all.onclick=()=>{const on=all.textContent!=='Hide all';boxes.forEach(([cb,vis])=>{cb.checked=on;vis(on)});all.textContent=on?'Hide all':'Show all'};
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ map.on('click',e=>{const f=map.queryRenderedFeatures(e.point,{layers:ids})[0];if(!f)return;
+  let rows='';for(const[k,v]of Object.entries(f.properties)){if(k[0]==='_'||v===''||v==null)continue;rows+='<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>'}
+  new maplibregl.Popup().setLngLat(e.lngLat).setHTML('<div class="pt-t">'+esc(names[f.layer.id])+'</div>'+(rows?'<table class="pp">'+rows+'</table>':'')).addTo(map);
+  document.getElementById('hint').style.opacity=0});
+ map.on('mousemove',e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:ids}).length?'pointer':''});
+ document.getElementById('ld').remove();setTimeout(()=>document.getElementById('hint').style.opacity=0,6000);
 });
 }</script></body></html>
