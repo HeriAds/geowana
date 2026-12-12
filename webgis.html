@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Caraulun WebGIS demo | Geowana</title>
+<meta name="description" content="Interactive WebGIS demo by Geowana: Caraulun river catchment, Timor-Leste, built with MapLibre from public data.">
+<link rel="canonical" href="https://heriads.github.io/geowana/webgis.html"><meta property="og:title" content="Caraulun WebGIS demo | Geowana"><meta property="og:image" content="https://heriads.github.io/geowana/img/og.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.png">
+<link href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;font:15px/1.45 Inter,system-ui,sans-serif;color:#0e2430}
+#map{position:absolute;inset:0}
+.p{position:absolute;top:12px;left:12px;z-index:2;background:rgba(255,255,255,.95);backdrop-filter:blur(6px);border:1px solid #d6e3d4;border-radius:14px;box-shadow:0 10px 30px -12px rgba(0,0,0,.3);width:min(280px,calc(100vw - 80px));overflow:hidden}
+.p header{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer;border-bottom:1px solid #e3ebe2}
+.p header img{height:22px}.p header b{font-size:14px}.p header span{margin-left:auto;transition:transform .2s}
+.p.c header span{transform:rotate(-90deg)}.p.c .b{display:none}
+.b{padding:8px 12px 12px}.b h4{margin:8px 0 6px;font-size:12px;color:#5b6f66;font-weight:600}
+label{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer}
+label input{width:17px;height:17px;accent-color:#3f8a24}
+.sw{width:14px;height:14px;border-radius:3px;flex:none}
+.bm{display:flex;gap:6px}.bm button{flex:1;padding:8px;border:1px solid #d6e3d4;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer}
+.bm button.on{background:#0e3b2c;color:#fff;border-color:#0e3b2c}
+.note{font-size:12px;color:#5b6f66;margin-top:8px}
+.maplibregl-popup-content{font:14px Inter,system-ui,sans-serif;border-radius:10px}
+#ld{position:absolute;inset:0;display:grid;place-items:center;background:#f1f6ef;z-index:3;font-weight:600;color:#0e3b2c}
+</style></head><body>
+<div id="map"></div><div id="ld">Loading map data…</div>
+<div class="p" id="p"><header id="ph"><img src="img/logo-mark.png" alt=""><b>Caraulun WebGIS demo</b><span>▾</span></header>
+<div class="b"><h4>Basemap</h4><div class="bm"><button id="b-osm" class="on">Map</button><button id="b-img">Imagery</button></div>
+<h4>Layers</h4><div id="ly"></div><p class="note">Catchment, rivers, settlements and villages of the Caraulun river, Timor-Leste. Public data only. Built with MapLibre by Geowana.</p></div></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>{
+const embed=new URLSearchParams(location.search).has('embed');
+const P=document.getElementById('p');document.getElementById('ph').onclick=()=>P.classList.toggle('c');
+if(embed&&innerWidth<700)P.classList.add('c');
+const map=new maplibregl.Map({container:'map',cooperativeGestures:embed,attributionControl:{compact:true},
+ style:{version:8,sources:{
+  osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,attribution:'© OpenStreetMap contributors'},
+  img:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,attribution:'Imagery © Esri'}},
+  layers:[{id:'osm',type:'raster',source:'osm'},{id:'img',type:'raster',source:'img',layout:{visibility:'none'}}]},
+ bounds:[[125.34,-9.27],[126.09,-8.70]],fitBoundsOptions:{padding:20}});
+map.addControl(new maplibregl.NavigationControl(),'top-right');map.addControl(new maplibregl.FullscreenControl(),'top-right');map.addControl(new maplibregl.ScaleControl(),'bottom-left');
+const setBm=k=>{map.setLayoutProperty('osm','visibility',k==='osm'?'visible':'none');map.setLayoutProperty('img','visibility',k==='img'?'visible':'none');
+ document.getElementById('b-osm').classList.toggle('on',k==='osm');document.getElementById('b-img').classList.toggle('on',k==='img')};
+document.getElementById('b-osm').onclick=()=>setBm('osm');document.getElementById('b-img').onclick=()=>setBm('img');
+map.on('load',async()=>{
+ const d=await (await fetch('webgis/data.json')).json();
+ const order=['L17','L5_0','L3','L4','L6'];const ly=document.getElementById('ly');const ids=[];
+ d.layers.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+ for(const L of d.layers){
+  map.addSource(L.id,{type:'geojson',data:L.fc});const c=L.color,lid=[];
+  if(L.gtype===2){
+   if(L.id!=='L6'&&L.id!=='L17'){map.addLayer({id:L.id+'f',type:'fill',source:L.id,paint:{'fill-color':c,'fill-opacity':L.id==='L3'?.55:.4}});lid.push(L.id+'f')}
+   map.addLayer({id:L.id+'l',type:'line',source:L.id,paint:{'line-color':c,'line-width':L.id==='L6'?3:L.id==='L17'?1:.6,'line-dasharray':L.id==='L17'?[2,2]:[1,0]}});lid.push(L.id+'l');
+  }else{map.addLayer({id:L.id+'l',type:'line',source:L.id,paint:{'line-color':c,'line-width':['interpolate',['linear'],['zoom'],9,.6,14,2.4]}});lid.push(L.id+'l')}
+  ids.push(...lid);
+  const row=document.createElement('label');const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;
+  const sw=document.createElement('span');sw.className='sw';sw.style.background=c;const t=document.createElement('span');t.textContent=L.name;
+  row.append(cb,sw,t);ly.prepend(row);cb.onchange=()=>lid.forEach(x=>map.setLayoutProperty(x,'visibility',cb.checked?'visible':'none'));
+ }
+ map.on('click',e=>{const f=map.queryRenderedFeatures(e.point,{layers:ids}).find(f=>f.properties.n);if(!f)return;
+  const div=document.createElement('div');div.textContent=f.properties.n;new maplibregl.Popup().setLngLat(e.lngLat).setDOMContent(div).addTo(map)});
+ map.on('mousemove',e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:ids}).some(f=>f.properties.n)?'pointer':''});
+ document.getElementById('ld').remove();
+});
+}</script></body></html>
