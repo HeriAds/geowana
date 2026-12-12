@@ -26,13 +26,18 @@ label input{width:16px;height:16px;accent-color:#3f8a24;flex:none;margin:0}
 .pt-t{font-weight:600;color:#0e3b2c;margin:0 14px 6px 0}
 table.pp{border-collapse:collapse;width:100%}table.pp th{text-align:left;color:#5b6f66;font-weight:500;padding:2px 8px 2px 0;vertical-align:top;white-space:nowrap}table.pp td{padding:2px 0;word-break:break-word}
 .hint{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:2;background:rgba(14,59,44,.88);color:#fff;font-size:13px;padding:7px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s;white-space:nowrap}
+.mt button{display:grid!important;place-items:center}.mt button svg{width:18px;height:18px;fill:none;stroke:#0e3b2c;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mt button.on{background:#0e3b2c!important}.mt button.on svg{stroke:#fff}
+.ro{position:absolute;left:50%;bottom:34px;transform:translateX(-50%);z-index:3;background:#fff;border:1px solid #d6e3d4;border-radius:12px;box-shadow:0 8px 24px -10px rgba(0,0,0,.35);padding:8px 10px 8px 14px;display:flex;align-items:center;gap:10px;font-size:13px;max-width:calc(100vw - 24px)}
+.ro[hidden]{display:none}.ro b{font-size:15px;color:#0e3b2c;white-space:nowrap}.ro small{color:#5b6f66}.ro button{border:1px solid #d6e3d4;background:#fff;border-radius:8px;padding:5px 9px;font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.xy{font-size:12.5px}.xy div{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:3px 0}.xy code{font:12.5px ui-monospace,Consolas,monospace}.xy button{border:1px solid #d6e3d4;background:#f1f6ef;border-radius:6px;padding:3px 8px;font:inherit;font-size:12px;cursor:pointer;color:#0e3b2c}
 #ld{position:absolute;inset:0;display:grid;place-items:center;background:#f1f6ef;z-index:3;font-weight:600;color:#0e3b2c}
 </style></head><body>
 <div id="map"></div><div id="ld">Loading map data…</div>
 <div class="p" id="p"><div><header id="ph"><img src="img/logo-mark.png" alt=""><b>Caraulun WebGIS demo</b><small id="cnt"></small><span>▾</span></header>
 <div class="b"><h4>Basemap</h4><div class="bm"><button id="b-osm">Map</button><button id="b-img" class="on">Imagery</button></div>
 <h4>Layers <a id="all">Hide all</a></h4><div id="ly"></div><p class="note">Caraulun river project, Timor-Leste: dam sites and catchments, survey areas, stations, canals, irrigation areas, villages and roads. Click a feature to see its attributes. Built with MapLibre by Geowana.</p></div></div></div>
-<div class="hint" id="hint">Click any feature to see its data</div>
+<div class="ro" id="ro" hidden><span id="rot"></span><button id="rou"></button><button id="roc"></button></div><div class="hint" id="hint">Click any feature to see its data</div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>{
 const embed=new URLSearchParams(location.search).has('embed');
@@ -49,7 +54,50 @@ const setBm=k=>{map.setLayoutProperty('osm','visibility',k==='osm'?'visible':'no
  document.getElementById('b-osm').classList.toggle('on',k==='osm');document.getElementById('b-img').classList.toggle('on',k==='img')};
 document.getElementById('b-osm').onclick=()=>setBm('osm');document.getElementById('b-img').onclick=()=>setBm('img');
 const C=(p,k,d)=>['coalesce',['get',k],d];
+
+const ID=document.documentElement.lang==='id',LOC=ID?'id-ID':'en-US';
+const T=ID?{dist:'Ukur jarak',area:'Ukur luas',xy:'Ambil koordinat',clear:'Hapus',undo:'Batal titik',tl:'Klik peta untuk menambah titik',ta:'Klik minimal 3 titik',tx:'Klik peta untuk membaca koordinat',d:'Jarak',a:'Luas',copy:'Salin',ok:'Tersalin',gm:'Lat, Lon (Google Maps)'}
+ :{dist:'Measure distance',area:'Measure area',xy:'Get coordinates',clear:'Clear',undo:'Undo point',tl:'Click the map to add points',ta:'Click at least 3 points',tx:'Click the map to read coordinates',d:'Distance',a:'Area',copy:'Copy',ok:'Copied',gm:'Lat, Lon (Google Maps)'};
+const nf=(v,d)=>v.toLocaleString(LOC,{minimumFractionDigits:d,maximumFractionDigits:d});
+const rad=x=>x*Math.PI/180;
+const hav=(a,b)=>{const R=6371008.8,dl=rad(b[1]-a[1]),dn=rad(b[0]-a[0]);const h=Math.sin(dl/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+const ringArea=c=>{const R=6378137,n=c.length;if(n<3)return 0;let t=0;for(let i=0;i<n;i++){const p1=c[i],p2=c[(i+1)%n],p3=c[(i+2)%n];t+=(rad(p3[0])-rad(p1[0]))*Math.sin(rad(p2[1]))}return Math.abs(t*R*R/2)};
+const utm=(lat,lon)=>{const z=Math.floor((lon+180)/6)+1,a=6378137,f=1/298.257223563,k0=0.9996,e2=f*(2-f),ep2=e2/(1-e2),L0=rad((z-1)*6-180+3),p=rad(lat),l=rad(lon);
+ const N=a/Math.sqrt(1-e2*Math.sin(p)**2),T2=Math.tan(p)**2,C=ep2*Math.cos(p)**2,A=Math.cos(p)*(l-L0);
+ const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+ const E=k0*N*(A+(1-T2+C)*A**3/6+(5-18*T2+T2*T2+72*C-58*ep2)*A**5/120)+500000;
+ let Nn=k0*(M+N*Math.tan(p)*(A*A/2+(5-T2+9*C+4*C*C)*A**4/24+(61-58*T2+T2*T2+600*C-330*ep2)*A**6/720));if(lat<0)Nn+=10000000;
+ return {z,h:lat<0?'S':'N',E,N:Nn}};
+const fmtD=m=>m<1000?nf(m,1)+' m':nf(m/1000,3)+' km';
+const fmtA=m=>m<10000?nf(m,0)+' m²':nf(m/10000,2)+' ha ('+nf(m/1e6,3)+' km²)';
+const copyTxt=async(t,btn)=>{try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.append(x);x.select();document.execCommand('copy');x.remove()}const o=btn.textContent;btn.textContent=T.ok;setTimeout(()=>btn.textContent=o,1400)};
+let mode=null,pts=[];
+const RO=document.getElementById('ro'),ROT=document.getElementById('rot'),ROU=document.getElementById('rou'),ROC=document.getElementById('roc');
+ROU.textContent=T.undo;ROC.textContent=T.clear;
+const ICON={dist:'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2m1-5 2 2m1-5 2 2"/>',area:'<path d="M4 7 12 3l8 5-2 11H6z"/><circle cx="4" cy="7" r="1.2"/><circle cx="12" cy="3" r="1.2"/><circle cx="20" cy="8" r="1.2"/>',xy:'<circle cx="12" cy="12" r="7"/><path d="M12 2v5m0 10v5M2 12h5m10 0h5"/>'};
+const mt={onAdd(){const c=document.createElement('div');c.className='maplibregl-ctrl maplibregl-ctrl-group mt';
+ for(const k of['dist','area','xy']){const b=document.createElement('button');b.type='button';b.title=T[k];b.setAttribute('aria-label',T[k]);b.dataset.m=k;b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[k]+'</svg>';b.onclick=()=>setMode(mode===k?null:k);c.append(b)}
+ this.c=c;return c},onRemove(){}};
+map.addControl(mt,'top-right');
+const draw=()=>{const s=map.getSource('meas');if(!s)return;const f=[];
+ if(pts.length>1)f.push({type:'Feature',geometry:mode==='area'&&pts.length>2?{type:'Polygon',coordinates:[[...pts,pts[0]]]}:{type:'LineString',coordinates:pts},properties:{}});
+ pts.forEach(p=>f.push({type:'Feature',geometry:{type:'Point',coordinates:p},properties:{}}));s.setData({type:'FeatureCollection',features:f});
+ if(mode==='dist'){let d=0;for(let i=1;i<pts.length;i++)d+=hav(pts[i-1],pts[i]);ROT.innerHTML=pts.length>1?'<small>'+T.d+'</small> <b>'+fmtD(d)+'</b>':'<small>'+T.tl+'</small>'}
+ else if(mode==='area'){let per=0;for(let i=1;i<pts.length;i++)per+=hav(pts[i-1],pts[i]);if(pts.length>2)per+=hav(pts[pts.length-1],pts[0]);ROT.innerHTML=pts.length>2?'<small>'+T.a+'</small> <b>'+fmtA(ringArea(pts))+'</b> <small>· '+fmtD(per)+'</small>':'<small>'+T.ta+'</small>'}
+ else if(mode==='xy')ROT.innerHTML='<small>'+T.tx+'</small>';
+ ROU.hidden=mode==='xy'||!pts.length;ROC.hidden=mode==='xy'&&!pts.length};
+let xyPop=null;
+const setMode=m=>{mode=m;pts=[];if(xyPop){xyPop.remove();xyPop=null}mt.c.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));RO.hidden=!m;
+ m?map.doubleClickZoom.disable():map.doubleClickZoom.enable();map.getCanvas().style.cursor=m?'crosshair':'';document.getElementById('hint').style.opacity=0;draw()};
+ROU.onclick=()=>{pts.pop();draw()};ROC.onclick=()=>{if(mode==='xy'){setMode(null);return}pts=[];draw()};
+const toolClick=e=>{if(!mode)return false;const ll=[+e.lngLat.lng.toFixed(7),+e.lngLat.lat.toFixed(7)];
+ if(mode==='xy'){const u=utm(ll[1],ll[0]),g=ll[1].toFixed(6)+', '+ll[0].toFixed(6),ut=Math.round(u.E)+' '+Math.round(u.N);
+  const h=document.createElement('div');h.className='xy';h.innerHTML='<div class="pt-t">'+T.xy+'</div><div><span><small>'+T.gm+'</small><br><code>'+g+'</code></span><button>'+T.copy+'</button></div><div><span><small>UTM '+u.z+u.h+' (E N)</small><br><code>'+ut+'</code></span><button>'+T.copy+'</button></div>';
+  const [b1,b2]=h.querySelectorAll('button');b1.onclick=()=>copyTxt(g,b1);b2.onclick=()=>copyTxt('UTM '+u.z+u.h+' '+ut,b2);
+  if(xyPop)xyPop.remove();xyPop=new maplibregl.Popup({closeOnClick:false}).setLngLat(e.lngLat).setDOMContent(h).addTo(map);pts=[ll];draw();return true}
+ pts.push(ll);draw();return true};
 map.on('load',async()=>{
+ map.addSource('meas',{type:'geojson',data:{type:'FeatureCollection',features:[]}});
  const d=await (await fetch('webgis/data.json?v=3')).json();
  const ly=document.getElementById('ly'),ids=[],names={},boxes=[];
  // QGIS order: first layer is on top, so add from the bottom up
@@ -72,14 +120,17 @@ map.on('load',async()=>{
   const vis=v=>lid.forEach(x=>map.setLayoutProperty(x,'visibility',v?'visible':'none'));cb.onchange=()=>vis(cb.checked);if(!cb.checked)vis(false);
   boxes.push([cb,vis]);
  }
+ map.addLayer({id:'meas-f',type:'fill',source:'meas',filter:['==','$type','Polygon'],paint:{'fill-color':'#ffd400','fill-opacity':.25}});
+ map.addLayer({id:'meas-l',type:'line',source:'meas',filter:['!=','$type','Point'],paint:{'line-color':'#ffd400','line-width':3,'line-dasharray':[2,1]}});
+ map.addLayer({id:'meas-p',type:'circle',source:'meas',filter:['==','$type','Point'],paint:{'circle-radius':5,'circle-color':'#ffd400','circle-stroke-color':'#0e3b2c','circle-stroke-width':2}});
  document.getElementById('cnt').textContent=d.layers.length+' layers';
  const all=document.getElementById('all');all.onclick=()=>{const on=all.textContent!=='Hide all';boxes.forEach(([cb,vis])=>{cb.checked=on;vis(on)});all.textContent=on?'Hide all':'Show all'};
  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- map.on('click',e=>{const f=map.queryRenderedFeatures(e.point,{layers:ids})[0];if(!f)return;
+ map.on('click',e=>{if(toolClick(e))return;const f=map.queryRenderedFeatures(e.point,{layers:ids})[0];if(!f)return;
   let rows='';for(const[k,v]of Object.entries(f.properties)){if(k[0]==='_'||v===''||v==null)continue;rows+='<tr><th>'+esc(k)+'</th><td>'+esc(v)+'</td></tr>'}
   new maplibregl.Popup().setLngLat(e.lngLat).setHTML('<div class="pt-t">'+esc(names[f.layer.id])+'</div>'+(rows?'<table class="pp">'+rows+'</table>':'')).addTo(map);
   document.getElementById('hint').style.opacity=0});
- map.on('mousemove',e=>{map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:ids}).length?'pointer':''});
+ map.on('mousemove',e=>{if(mode)return;map.getCanvas().style.cursor=map.queryRenderedFeatures(e.point,{layers:ids}).length?'pointer':''});
  document.getElementById('ld').remove();setTimeout(()=>document.getElementById('hint').style.opacity=0,6000);
 });
 }</script></body></html>
