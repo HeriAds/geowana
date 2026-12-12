@@ -30,7 +30,7 @@ table.pp{border-collapse:collapse;width:100%}table.pp th{text-align:left;color:#
 </style></head><body>
 <div id="map"></div><div id="ld">Loading map data…</div>
 <div class="p" id="p"><div><header id="ph"><img src="img/logo-mark.png" alt=""><b>Caraulun WebGIS demo</b><small id="cnt"></small><span>▾</span></header>
-<div class="b"><h4>Basemap</h4><div class="bm"><button id="b-osm" class="on">Map</button><button id="b-img">Imagery</button></div>
+<div class="b"><h4>Basemap</h4><div class="bm"><button id="b-osm">Map</button><button id="b-img" class="on">Imagery</button></div>
 <h4>Layers <a id="all">Hide all</a></h4><div id="ly"></div><p class="note">Caraulun river project, Timor-Leste: dam sites and catchments, survey areas, stations, canals, irrigation areas, villages and roads. Click a feature to see its attributes. Built with MapLibre by Geowana.</p></div></div></div>
 <div class="hint" id="hint">Click any feature to see its data</div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -42,7 +42,7 @@ const map=new maplibregl.Map({container:'map',cooperativeGestures:embed,attribut
  style:{version:8,sources:{
   osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap contributors</a>'},
   img:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Imagery © Esri'}},
-  layers:[{id:'osm',type:'raster',source:'osm'},{id:'img',type:'raster',source:'img',layout:{visibility:'none'}}]},
+  layers:[{id:'osm',type:'raster',source:'osm',layout:{visibility:'none'}},{id:'img',type:'raster',source:'img'}]},
  bounds:[[125.34,-9.27],[126.09,-8.70]],fitBoundsOptions:{padding:20}});
 map.addControl(new maplibregl.NavigationControl(),'top-right');map.addControl(new maplibregl.FullscreenControl(),'top-right');map.addControl(new maplibregl.ScaleControl(),'bottom-left');
 const setBm=k=>{map.setLayoutProperty('osm','visibility',k==='osm'?'visible':'none');map.setLayoutProperty('img','visibility',k==='img'?'visible':'none');
@@ -50,7 +50,7 @@ const setBm=k=>{map.setLayoutProperty('osm','visibility',k==='osm'?'visible':'no
 document.getElementById('b-osm').onclick=()=>setBm('osm');document.getElementById('b-img').onclick=()=>setBm('img');
 const C=(p,k,d)=>['coalesce',['get',k],d];
 map.on('load',async()=>{
- const d=await (await fetch('webgis/data.json?v=2')).json();
+ const d=await (await fetch('webgis/data.json?v=3')).json();
  const ly=document.getElementById('ly'),ids=[],names={},boxes=[];
  // QGIS order: first layer is on top, so add from the bottom up
  for(const L of d.layers.slice().reverse()){
