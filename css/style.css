@@ -61,7 +61,7 @@ footer{padding:24px max(5vw,16px);font-size:14px;color:var(--mut);display:flex;g
 .cta{background:#0e3b2c}.hero .facts b{color:#0e3b2c!important}
 body.home header{position:absolute;top:0;left:0;right:0;background:rgba(255,255,255,.72);border:0;border-bottom:1px solid rgba(14,36,48,.08);backdrop-filter:blur(8px)}
 .hero{position:relative;min-height:min(92vh,820px);display:grid;align-items:end;overflow:hidden;background:#fff;color:#0e2430;padding-top:110px}
-.hero .bg{position:absolute;inset:0;background:url(img/change.jpg) right center/cover no-repeat}
+.hero .bg{position:absolute;inset:0;background:url(../img/change.jpg) right center/cover no-repeat}
 .hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.9) 38%,rgba(255,255,255,.3) 70%,rgba(255,255,255,.08)),linear-gradient(0deg,#fff 0%,transparent 35%)}
 .hero .in{display:block;position:relative;width:100%}
 .hero .txt{max-width:640px}.hero p{color:#3f5563}
