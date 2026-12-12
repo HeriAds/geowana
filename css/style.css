@@ -151,3 +151,36 @@ button.btn{border:0;cursor:pointer;font:inherit;font-weight:600;justify-self:sta
 .proc p{margin:0;color:var(--mut)}
 @media(max-width:800px){.proc{grid-template-columns:1fr}}
 .fund{margin-top:28px;color:var(--mut);font-size:15px}
+
+.mb{display:none;margin-left:8px;width:46px;height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;align-items:center;justify-content:center}
+.mb i,.mb i::before,.mb i::after{display:block;width:20px;height:2px;background:currentColor;border-radius:2px;position:relative;transition:transform .2s}
+.mb i::before,.mb i::after{content:"";position:absolute;left:0}.mb i::before{top:-6px}.mb i::after{top:6px}
+header.open .mb i{background:transparent}header.open .mb i::before{transform:translateY(6px) rotate(45deg)}header.open .mb i::after{transform:translateY(-6px) rotate(-45deg)}
+@media(max-width:860px){
+ header .in{flex-wrap:nowrap;padding:10px 16px;gap:8px;position:relative}
+ .brand{gap:6px;flex:0 1 auto;min-width:0}
+ header .in>.btn{margin-left:auto;min-height:42px;padding:0 14px;font-size:15px}
+ .mb{display:inline-flex;flex:none;margin-left:0}
+ nav{display:none!important;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:0 16px 8px;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 30px -18px rgba(0,0,0,.25)}
+ header.open nav{display:flex!important}
+ nav a{padding:14px 4px;border-bottom:1px solid var(--line);font-size:18px}nav a:last-child{border-bottom:0}
+ header.open{background:var(--bg)!important}
+ .brand img:first-child{height:30px!important}.brand img+img{height:15px!important}
+}
+@media(max-width:600px){
+ .band{padding-block:44px}
+ .h-hero{min-height:auto;padding-top:120px}
+ .h-hero h1{font-size:38px}
+ .stack-strip .in{justify-content:flex-start;gap:8px 18px}.stack-strip b{width:100%}.stack-strip span{font-size:15px}
+ .sec-h h2{font-size:32px}
+ .ng b{font-size:34px}
+ .wc{min-height:260px}.wc div{padding:20px}
+ .sv{padding-block:32px}.sv .pic{order:-1!important}
+ .cs{padding-block:36px}.meta{grid-template-columns:1fr;gap:2px}.meta dd{margin-bottom:8px}
+ footer{flex-direction:column;align-items:flex-start;gap:10px}footer img{height:44px!important}
+ .cta dl{border-top:1px solid rgba(255,255,255,.2);padding-top:16px}
+ .row .btn{flex:1 1 auto;justify-content:center}
+ form{padding:18px}
+ .phead h1{font-size:36px}
+ .legend{display:none}
+}
